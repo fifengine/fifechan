@@ -913,7 +913,11 @@ namespace fcn
         int const contentX = x - childrenArea.x - content->getX();
         int const contentY = y - childrenArea.y - content->getY();
 
-        if (!content->getDimension().isContaining(contentX, contentY)) {
+        // getDimension() is in scroll-area coordinates (the content sits at a
+        // negative Y once scrolled), while contentX/contentY are relative to
+        // the content itself. Compare against the content's own size instead,
+        // otherwise the lower part of the viewport is never hit-tested.
+        if (contentX < 0 || contentX >= content->getWidth() || contentY < 0 || contentY >= content->getHeight()) {
             return nullptr;
         }
 
