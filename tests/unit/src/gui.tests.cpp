@@ -251,9 +251,11 @@ TEST_CASE("Keyboard modal focus still delivers Entered events and clicks", "[uni
     gui.handleMouseMoved(fcn::MouseInput(fcn::MouseInput::Button::Empty, fcn::MouseInput::Type::Moved, 0, 0, 0));
     int const enteredBefore = mouseListener.entered;
     moveToButton();
+    // cppcheck-suppress knownConditionTrueFalse -- counter is updated through Gui event dispatch
     REQUIRE(mouseListener.entered > enteredBefore);
 
     int const actionsBefore = actionListener.actions;
     clickButton();
+    // cppcheck-suppress knownConditionTrueFalse -- counter is updated through Gui event dispatch
     REQUIRE(actionListener.actions > actionsBefore);
 }
