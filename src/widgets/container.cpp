@@ -176,7 +176,7 @@ namespace fcn
                 std::list<Widget*>::const_iterator currChild(mChildren.begin());
                 std::list<Widget*>::const_iterator const endChildren(mChildren.end());
                 for (; currChild != endChildren; ++currChild) {
-                    if (!(*currChild)->isVisible()) {
+                    if (!(*currChild)->isSetVisible()) {
                         continue;
                     }
                     (*currChild)->resizeToContent(recursion);
@@ -196,7 +196,7 @@ namespace fcn
         std::list<Widget*>::const_iterator currChild(mChildren.begin());
         std::list<Widget*>::const_iterator const endChildren(mChildren.end());
         for (; currChild != endChildren; ++currChild) {
-            if (!(*currChild)->isVisible()) {
+            if (!(*currChild)->isSetVisible()) {
                 continue;
             }
             if (recursion) {
@@ -220,7 +220,7 @@ namespace fcn
         if (mLayout == LayoutPolicy::AutoSize && visibleChilds > 0) {
             currChild = mChildren.begin();
             for (; currChild != endChildren; ++currChild) {
-                if (!(*currChild)->isVisible()) {
+                if (!(*currChild)->isSetVisible()) {
                     continue;
                 }
                 Rectangle const & rec = (*currChild)->getDimension();
@@ -243,7 +243,7 @@ namespace fcn
              */
             currChild = mChildren.begin();
             for (; currChild != endChildren; ++currChild) {
-                if (!(*currChild)->isVisible()) {
+                if (!(*currChild)->isSetVisible()) {
                     continue;
                 }
                 dimensions.x = (*currChild)->getMarginLeft();
@@ -272,7 +272,7 @@ namespace fcn
              */
             currChild = mChildren.begin();
             for (; currChild != endChildren; ++currChild) {
-                if (!(*currChild)->isVisible()) {
+                if (!(*currChild)->isSetVisible()) {
                     continue;
                 }
                 dimensions.x += (*currChild)->getMarginLeft();
@@ -302,7 +302,7 @@ namespace fcn
             int maxW           = -50000;
             int maxH           = -50000;
             for (; currChild != endChildren; ++currChild) {
-                if (!(*currChild)->isVisible()) {
+                if (!(*currChild)->isSetVisible()) {
                     continue;
                 }
                 float const tmpAngle =
@@ -329,7 +329,7 @@ namespace fcn
 
             currChild = mChildren.begin();
             for (; currChild != endChildren; ++currChild) {
-                if (!(*currChild)->isVisible()) {
+                if (!(*currChild)->isSetVisible()) {
                     continue;
                 }
                 int const x = (*currChild)->getX() + centerX;
@@ -361,7 +361,7 @@ namespace fcn
                 std::list<Widget*>::const_iterator currChild(mChildren.begin());
                 std::list<Widget*>::const_iterator const endChildren(mChildren.end());
                 for (; currChild != endChildren; ++currChild) {
-                    if (!(*currChild)->isVisible()) {
+                    if (!(*currChild)->isSetVisible()) {
                         continue;
                     }
                     (*currChild)->expandContent(recursion);
@@ -394,7 +394,7 @@ namespace fcn
         std::list<Widget*>::const_iterator currChild(mChildren.begin());
         std::list<Widget*>::const_iterator const endChildren(mChildren.end());
         for (; currChild != endChildren; ++currChild) {
-            if (!(*currChild)->isVisible()) {
+            if (!(*currChild)->isSetVisible()) {
                 continue;
             }
             ++visibleChilds;
@@ -502,7 +502,7 @@ namespace fcn
                 Rectangle rec(0, 0, spaceW, 0);
                 currChild = mChildren.begin();
                 for (; currChild != endChildren; ++currChild) {
-                    if (!(*currChild)->isVisible()) {
+                    if (!(*currChild)->isSetVisible()) {
                         continue;
                     }
                     if (hexpand || (*currChild)->isHorizontalExpand()) {
@@ -597,7 +597,7 @@ namespace fcn
                 Rectangle rec(0, 0, 0, spaceH);
                 currChild = mChildren.begin();
                 for (; currChild != endChildren; ++currChild) {
-                    if (!(*currChild)->isVisible()) {
+                    if (!(*currChild)->isSetVisible()) {
                         continue;
                     }
                     if (vexpand || (*currChild)->isVerticalExpand()) {
@@ -621,7 +621,7 @@ namespace fcn
             int childMaxH     = 0;
             currChild         = mChildren.begin();
             for (; currChild != endChildren; ++currChild) {
-                if (!(*currChild)->isVisible()) {
+                if (!(*currChild)->isSetVisible()) {
                     continue;
                 }
                 childMaxW = std::max(childMaxW, (*currChild)->getWidth());
@@ -645,7 +645,7 @@ namespace fcn
             int i     = 0;
             currChild = mChildren.begin();
             for (; currChild != endChildren; ++currChild) {
-                if (!(*currChild)->isVisible()) {
+                if (!(*currChild)->isSetVisible()) {
                     continue;
                 }
                 float const tmpAngle =
@@ -664,7 +664,7 @@ namespace fcn
         if (recursion) {
             currChild = mChildren.begin();
             for (; currChild != endChildren; ++currChild) {
-                if (!(*currChild)->isVisible()) {
+                if (!(*currChild)->isSetVisible()) {
                     continue;
                 }
                 (*currChild)->expandContent(recursion);
