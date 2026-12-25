@@ -412,6 +412,6 @@ TEST_CASE("Shortcut to_string", "[unit][shortcut]")
     {
         Shortcut sc{Key(fcn::Key::F1)};
         // Without SDL_GetKeyName(), falls back to "Key(<value>)" format.
-        REQUIRE(sc.to_string().find("Key(") != std::string::npos);
+        REQUIRE(sc.to_string().contains("Key("));
     }
 }

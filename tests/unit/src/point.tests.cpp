@@ -56,6 +56,9 @@ TEST_CASE("Point copy constructor", "[point][copy]")
     Point p2(p1);
     REQUIRE(p2.x == 10);
     REQUIRE(p2.y == 20);
+    p2.x = 30;
+    REQUIRE(p2.x != p1.x);
+    REQUIRE(p1.x == 10);
 }
 
 TEST_CASE("Point move constructor", "[point][move]")
@@ -271,16 +274,16 @@ TEST_CASE("Point set to same values", "[point][mutator][edge]")
 TEST_CASE("Point operator[] index access", "[point][index]")
 {
     Point p(3, 7);
-    REQUIRE(p[0] == 3);
-    REQUIRE(p[1] == 7);
+    REQUIRE(p[0] == 3); // NOLINT(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+    REQUIRE(p[1] == 7); // NOLINT(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 }
 
 TEST_CASE("Point operator[] const index access", "[point][index][const]")
 {
     Point p(3, 7);
     Point const & cp = p;
-    REQUIRE(cp[0] == 3);
-    REQUIRE(cp[1] == 7);
+    REQUIRE(cp[0] == 3); // NOLINT(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+    REQUIRE(cp[1] == 7); // NOLINT(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 }
 
 // ============================================================================
@@ -303,10 +306,10 @@ TEST_CASE("PointVector type exists", "[point][type]")
 {
     // Just verify the type is usable
     PointVector vec;
-    vec.push_back(Point(1, 2));
-    vec.push_back(Point(3, 4));
-    REQUIRE(vec[0].x == 1);
-    REQUIRE(vec[0].y == 2);
-    REQUIRE(vec[1].x == 3);
-    REQUIRE(vec[1].y == 4);
+    vec.emplace_back(1, 2);
+    vec.emplace_back(3, 4);
+    REQUIRE(vec.at(0).x == 1);
+    REQUIRE(vec.at(0).y == 2);
+    REQUIRE(vec.at(1).x == 3);
+    REQUIRE(vec.at(1).y == 4);
 }

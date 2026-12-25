@@ -233,7 +233,7 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wshadow -Wnon-virtual-dtor -Woverloaded-virtual")
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wold-style-cast -Wdeprecated -Wdeprecated-declarations")
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wnull-dereference -Wdouble-promotion -Wformat=2 -Wimplicit-fallthrough")
-    #set(CMAKE_COMPILE_WARNING_AS_ERROR ON)
+    set(CMAKE_COMPILE_WARNING_AS_ERROR ON)
   endif()
 endif()
 
@@ -580,7 +580,7 @@ target_compile_definitions(${PROJECT_NAME}_lib PUBLIC
 )
 
 set_target_properties(${PROJECT_NAME}_lib PROPERTIES
-  CXX_STANDARD              20
+  CXX_STANDARD              23
   CXX_STANDARD_REQUIRED     ON
   POSITION_INDEPENDENT_CODE ON
 )
@@ -615,7 +615,7 @@ target_sources(${PROJECT_NAME}
 # Add DLL export definition for FIFEGUI_API macro
 target_compile_definitions(${PROJECT_NAME} PUBLIC FIFECHAN_BUILD)
 
-target_compile_features(${PROJECT_NAME} INTERFACE cxx_std_20)
+target_compile_features(${PROJECT_NAME} INTERFACE cxx_std_23)
 
 set_target_properties(${PROJECT_NAME} PROPERTIES
   VERSION                ${FIFECHAN_VERSION}
@@ -623,7 +623,7 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
   CLEAN_DIRECT_OUTPUT    1                        # Allow creating static and shared libraries without conflict
   OUTPUT_NAME            ${PROJECT_NAME}          # Avoid conflicts between library and binary target names
   LINKER_LANGUAGE        CXX
-  CXX_STANDARD           20
+  CXX_STANDARD           23
   CXX_STANDARD_REQUIRED  ON
   # Verify that all headers in the header set can be included on their own.
   # This creates the target: fifechan_verify_interface_header_sets
@@ -659,7 +659,7 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
   OUTPUT_NAME            ${PROJECT_NAME}          # Avoid conflicts between library and binary target names
   COMPILE_DEFINITIONS    "FIFECHAN_BUILD"
   LINKER_LANGUAGE        CXX
-  CXX_STANDARD           20
+  CXX_STANDARD           23
   CXX_STANDARD_REQUIRED  ON
   # Verify that all headers in the header set can be included on their own.
   # This creates the target: fifechan_verify_interface_header_sets
@@ -754,7 +754,7 @@ if(OPENGL_FOUND)
     CLEAN_DIRECT_OUTPUT    1                               # Allow creating static and shared libraries without conflict
     OUTPUT_NAME            ${PROJECT_NAME}_opengl          # Avoid conflicts between library and binary target names
     LINKER_LANGUAGE        CXX
-    CXX_STANDARD           20
+    CXX_STANDARD           23
     CXX_STANDARD_REQUIRED  ON
     # Verify that all headers in the header set can be included on their own.
     # This creates the target: fifechan_opengl_verify_interface_header_sets
@@ -851,7 +851,7 @@ if(ENABLE_SDL)
     CLEAN_DIRECT_OUTPUT    1                               # Allow creating static and shared libraries without conflict
     OUTPUT_NAME            ${PROJECT_NAME}_sdl3            # Avoid conflicts between library and binary target names
     LINKER_LANGUAGE        CXX
-    CXX_STANDARD           20
+    CXX_STANDARD           23
     CXX_STANDARD_REQUIRED  ON
     # Verify that all headers in the header set can be included on their own.
     # This creates the target: fifechan_sdl3_verify_interface_header_sets

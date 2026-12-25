@@ -525,7 +525,7 @@ try {
     auto const execDir = []() {
 #ifdef __linux__
         return std::filesystem::read_symlink("/proc/self/exe").parent_path();
-#elif defined(_WIN32)
+#elifdef _WIN32
         char buffer[MAX_PATH] = {0};
         GetModuleFileNameA(nullptr, buffer, MAX_PATH);
         return std::filesystem::path(buffer).parent_path();
@@ -633,15 +633,14 @@ try {
 
     // Ghost and highlight are drawn by the handler inside the GUI draw pass.
     fcn::DragRenderConfig renderConfig;
-    renderConfig.ghost = [&inventory](
-                             fcn::Graphics& graphics, fcn::DragPayload const & payload, fcn::DragPoint const & pos) {
+    renderConfig.ghost = [](fcn::Graphics& graphics, fcn::DragPayload const & payload, fcn::DragPoint const & pos) {
         auto data = payload.getShared<DragData>();
         if (!data) {
             return;
         }
         fcn::Color const color = getItemColor(data->itemId);
         graphics.setColor(fcn::Color(color.r, color.g, color.b, static_cast<Uint8>(180)));
-        int const size = inventory.getSlotSize();
+        int const size = InventorySystem::getSlotSize();
         graphics.fillRectangle(fcn::Rectangle(pos.x - data->offsetX, pos.y - data->offsetY, size, size));
     };
     // Signature is fixed by HighlightRenderer; a const pointer would not match.
@@ -694,15 +693,15 @@ try {
 
     // Create labels using fifechan Label widget
     auto playerLabel = std::make_unique<fcn::Label>("Player Inventory");
-    playerLabel->setPosition(inventory.getPlayerInvStartX(), 25);
-    playerLabel->setWidth(inventory.getSlotSize() * 3);
+    playerLabel->setPosition(InventorySystem::getPlayerInvStartX(), 25);
+    playerLabel->setWidth(InventorySystem::getSlotSize() * 3);
     playerLabel->setHeight(20);
     playerLabel->setForegroundColor(fcn::Color(255, 255, 255)); // white text
     playerLabel->setAlignment(fcn::Graphics::Alignment::Center);
 
     auto stashLabel = std::make_unique<fcn::Label>("Stash Box");
-    stashLabel->setPosition(inventory.getStashInvStartX(), 25);
-    stashLabel->setWidth(inventory.getSlotSize() * 4);
+    stashLabel->setPosition(InventorySystem::getStashInvStartX(), 25);
+    stashLabel->setWidth(InventorySystem::getSlotSize() * 4);
     stashLabel->setHeight(20);
     stashLabel->setForegroundColor(fcn::Color(255, 255, 255)); // white text
     stashLabel->setAlignment(fcn::Graphics::Alignment::Center);

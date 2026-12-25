@@ -37,7 +37,7 @@ namespace fcn
         if (colorString.at(0) == '#') {
             // handle hex string, remove '#' and parse
             parseHex(colorString.substr(1));
-        } else if (colorString.find("rgba") != std::string::npos) {
+        } else if (colorString.contains("rgba")) {
             // handle rgba string
             parseRGBA(colorString);
         } else {

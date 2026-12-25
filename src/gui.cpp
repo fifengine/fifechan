@@ -81,22 +81,8 @@ namespace fcn
     };
 
     Gui::Gui() :
-        mTop(nullptr),
-        mGraphics(nullptr),
-        mInput(nullptr),
         mFocusHandler(new FocusHandler()),
         mVisibilityEventHandler(new VisibilityEventHandler(this)),
-        mTabbing(true),
-        mShiftPressed(false),
-        mMetaPressed(false),
-        mControlPressed(false),
-        mAltPressed(false),
-        mLastMousePressButton(0),
-        mLastMousePressTimeStamp(0),
-        mLastMouseX(0),
-        mLastMouseY(0),
-        mClickCount(1),
-        mLastMouseDragButton(0),
         mDeathListener(new GuiDeathListener(this))
     {
         assert("focus handler must be allocated" && mFocusHandler != nullptr);

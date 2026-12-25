@@ -137,38 +137,43 @@ namespace fcn
                 float nx, ny; // left-pointing unit normal
         };
 
-        TailSpinePt* buildTailSpine(
-            float height, float curvature, float hook, int segments, TailSpinePt* out, float yOffset = 0.0F)
+        void buildTailSpine(
+            float height,
+            float curvature,
+            float hook,
+            int segments,
+            std::vector<TailSpinePt>& out,
+            float yOffset = 0.0F)
         {
-            for (int i = 0; i <= segments; ++i) {
+            std::size_t const segmentCount = static_cast<std::size_t>(segments);
+            for (std::size_t i = 0; i <= segmentCount; ++i) {
                 float const t       = static_cast<float>(i) / static_cast<float>(segments);
                 float const curvOff = curvature * std::sin(t * PI) * height * 0.25F;
                 float const hookOff = hook * t * t * height * 0.3F;
-                out[i].x            = curvOff + hookOff;
-                out[i].y            = yOffset + (t * height);
+                out.at(i).x         = curvOff + hookOff;
+                out.at(i).y         = yOffset + (t * height);
             }
-            for (int i = 0; i <= segments; ++i) {
+            for (std::size_t i = 0; i <= segmentCount; ++i) {
                 float dx = 0.0F;
                 float dy = 0.0F;
                 if (i == 0) {
-                    dx = out[1].x - out[0].x;
-                    dy = out[1].y - out[0].y;
-                } else if (i == segments) {
-                    dx = out[i].x - out[i - 1].x;
-                    dy = out[i].y - out[i - 1].y;
+                    dx = out.at(1).x - out.at(0).x;
+                    dy = out.at(1).y - out.at(0).y;
+                } else if (i == segmentCount) {
+                    dx = out.at(i).x - out.at(i - 1).x;
+                    dy = out.at(i).y - out.at(i - 1).y;
                 } else {
-                    dx = out[i + 1].x - out[i - 1].x;
-                    dy = out[i + 1].y - out[i - 1].y;
+                    dx = out.at(i + 1).x - out.at(i - 1).x;
+                    dy = out.at(i + 1).y - out.at(i - 1).y;
                 }
                 float const len = std::sqrt((dx * dx) + (dy * dy));
                 if (len > 0.0001F) {
                     dx /= len;
                     dy /= len;
                 }
-                out[i].nx = -dy;
-                out[i].ny = dx;
+                out.at(i).nx = -dy;
+                out.at(i).ny = dx;
             }
-            return out + (segments + 1);
         }
 
         float tailHalfWidth(float t, int tw, SpeechBubble::TailProfile const & p)
@@ -240,7 +245,7 @@ namespace fcn
             // budget (th) instead of spilling past it.
             float const capInset = (!doProng) ? tailHalfWidth(1.0F, tw, p) : 0.0F;
             int const spineH     = std::max(1, th - jf - static_cast<int>(capInset));
-            buildTailSpine(static_cast<float>(spineH), p.curvature, p.hook, n, spine.data(), static_cast<float>(jf));
+            buildTailSpine(static_cast<float>(spineH), p.curvature, p.hook, n, spine, static_cast<float>(jf));
 
             // ── Right transition (body arc end → tail outbound) ──
             // When arc endpoints are provided, use a cubic Bezier fillet
@@ -285,11 +290,11 @@ namespace fcn
                 // blend (straight junction→tip line).
                 float const tipHw       = tailHalfWidth(1.0F, tw, p);
                 std::size_t const n_idx = static_cast<std::size_t>(n);
-                float obEx              = spine[n_idx].x - (spine[n_idx].nx * tipHw);
-                float obEy              = spine[n_idx].y - (spine[n_idx].ny * tipHw);
-                if (spine[n_idx].ny > 0.0F) {
-                    obEx = spine[n_idx].x + tipHw;
-                    obEy = spine[n_idx].y;
+                float obEx              = spine.at(n_idx).x - (spine.at(n_idx).nx * tipHw);
+                float obEy              = spine.at(n_idx).y - (spine.at(n_idx).ny * tipHw);
+                if (spine.at(n_idx).ny > 0.0F) {
+                    obEx = spine.at(n_idx).x + tipHw;
+                    obEy = spine.at(n_idx).y;
                 }
                 obEy              = std::max(obEy, 0.0F);
                 float const bendW = std::max(2.0F, static_cast<float>(n) * 0.5F);
@@ -305,15 +310,15 @@ namespace fcn
                         ly = static_cast<float>(jf);
                     } else {
                         std::size_t const i_idx = static_cast<std::size_t>(i);
-                        lx                      = spine[i_idx].x - (spine[i_idx].nx * hw);
-                        ly                      = spine[i_idx].y - (spine[i_idx].ny * hw);
+                        lx                      = spine.at(i_idx).x - (spine.at(i_idx).nx * hw);
+                        ly                      = spine.at(i_idx).y - (spine.at(i_idx).ny * hw);
                         // When the spine bends rightward its edge normal tilts up and
                         // would fold the edge back over the body (or over itself).
                         // Keep the width horizontal for those segments so the edge
                         // always runs away from the body.
-                        if (spine[i_idx].ny > 0.0F) {
-                            lx = spine[i_idx].x + hw;
-                            ly = spine[i_idx].y;
+                        if (spine.at(i_idx).ny > 0.0F) {
+                            lx = spine.at(i_idx).x + hw;
+                            ly = spine.at(i_idx).y;
                         }
                         // Blend the wall points near the mouth toward the straight
                         // junction→tip line so the mouth opens smoothly from (±tw, jf)
@@ -345,10 +350,10 @@ namespace fcn
                 {
                     float const hw          = tailHalfWidth(1.0F, tw, p);
                     std::size_t const n_idx = static_cast<std::size_t>(n);
-                    float const snx         = spine[n_idx].x;
-                    float const sny         = spine[n_idx].y;
-                    float lpx               = snx + (spine[n_idx].nx * hw) - (p.prongDepth * static_cast<float>(tw));
-                    float lpy = sny + (spine[n_idx].ny * hw) + (p.prongDepth * static_cast<float>(th) * 0.3F);
+                    float const snx         = spine.at(n_idx).x;
+                    float const sny         = spine.at(n_idx).y;
+                    float lpx               = snx + (spine.at(n_idx).nx * hw) - (p.prongDepth * static_cast<float>(tw));
+                    float lpy = sny + (spine.at(n_idx).ny * hw) + (p.prongDepth * static_cast<float>(th) * 0.3F);
                     rotatePoint(lpx, lpy, dir);
                     bx2 = lpx;
                     by2 = lpy;
@@ -361,12 +366,12 @@ namespace fcn
                 float const tipHW = tailHalfWidth(1.0F, tw, p);
                 if (tipHW > 0.5F) {
                     std::size_t const n_idx = static_cast<std::size_t>(n);
-                    float const capCX       = spine[n_idx].x;
-                    float const capCY       = spine[n_idx].y;
+                    float const capCX       = spine.at(n_idx).x;
+                    float const capCY       = spine.at(n_idx).y;
                     // outbound direction from spine tip centre
-                    float const sa = std::atan2(-spine[n_idx].ny, -spine[n_idx].nx);
+                    float const sa = std::atan2(-spine.at(n_idx).ny, -spine.at(n_idx).nx);
                     // inbound direction from spine tip centre
-                    float const ea = std::atan2(spine[n_idx].ny, spine[n_idx].nx);
+                    float const ea = std::atan2(spine.at(n_idx).ny, spine.at(n_idx).nx);
                     // Traverse the cap from the outbound corner to the inbound
                     // corner keeping the polygon winding consistent so the arc
                     // bulges outward instead of notching inward.
@@ -390,11 +395,11 @@ namespace fcn
             {
                 float const tipHw       = tailHalfWidth(1.0F, tw, p);
                 std::size_t const n_idx = static_cast<std::size_t>(n);
-                float ibEx              = spine[n_idx].x + (spine[n_idx].nx * tipHw);
-                float ibEy              = spine[n_idx].y + (spine[n_idx].ny * tipHw);
-                if (spine[n_idx].ny > 0.0F) {
-                    ibEx = spine[n_idx].x - tipHw;
-                    ibEy = spine[n_idx].y;
+                float ibEx              = spine.at(n_idx).x + (spine.at(n_idx).nx * tipHw);
+                float ibEy              = spine.at(n_idx).y + (spine.at(n_idx).ny * tipHw);
+                if (spine.at(n_idx).ny > 0.0F) {
+                    ibEx = spine.at(n_idx).x - tipHw;
+                    ibEy = spine.at(n_idx).y;
                 }
                 ibEy              = std::max(ibEy, 0.0F);
                 float const bendW = std::max(2.0F, static_cast<float>(n) * 0.5F);
@@ -409,11 +414,11 @@ namespace fcn
                         ry = static_cast<float>(jf);
                     } else {
                         std::size_t const i_idx = static_cast<std::size_t>(i);
-                        rx                      = spine[i_idx].x + (spine[i_idx].nx * hw);
-                        ry                      = spine[i_idx].y + (spine[i_idx].ny * hw);
-                        if (spine[i_idx].ny > 0.0F) {
-                            rx = spine[i_idx].x - hw;
-                            ry = spine[i_idx].y;
+                        rx                      = spine.at(i_idx).x + (spine.at(i_idx).nx * hw);
+                        ry                      = spine.at(i_idx).y + (spine.at(i_idx).ny * hw);
+                        if (spine.at(i_idx).ny > 0.0F) {
+                            rx = spine.at(i_idx).x - hw;
+                            ry = spine.at(i_idx).y;
                         }
                         // Mouth blend: keep the wall near the straight
                         // junction→tip line until the curve takes over.
@@ -625,10 +630,10 @@ namespace fcn
                 if (out.size() >= 2) {
                     size_t writeIdx = 0;
                     for (size_t i = 1; i < out.size(); ++i) {
-                        if (out[i].x != out[writeIdx].x || out[i].y != out[writeIdx].y) {
+                        if (out.at(i).x != out.at(writeIdx).x || out.at(i).y != out.at(writeIdx).y) {
                             ++writeIdx;
                             if (writeIdx != i) {
-                                out[writeIdx] = out[i];
+                                out.at(writeIdx) = out.at(i);
                             }
                         }
                     }
@@ -774,10 +779,10 @@ namespace fcn
             if (out.size() >= 2) {
                 size_t writeIdx = 0;
                 for (size_t i = 1; i < out.size(); ++i) {
-                    if (out[i].x != out[writeIdx].x || out[i].y != out[writeIdx].y) {
+                    if (out.at(i).x != out.at(writeIdx).x || out.at(i).y != out.at(writeIdx).y) {
                         ++writeIdx;
                         if (writeIdx != i) {
-                            out[writeIdx] = out[i];
+                            out.at(writeIdx) = out.at(i);
                         }
                     }
                 }
@@ -1009,10 +1014,10 @@ namespace fcn
         if (outline.size() >= 2) {
             size_t writeIdx = 0;
             for (size_t i = 1; i < outline.size(); ++i) {
-                if (outline[i].x != outline[writeIdx].x || outline[i].y != outline[writeIdx].y) {
+                if (outline.at(i).x != outline.at(writeIdx).x || outline.at(i).y != outline.at(writeIdx).y) {
                     ++writeIdx;
                     if (writeIdx != i) {
-                        outline[writeIdx] = outline[i];
+                        outline.at(writeIdx) = outline.at(i);
                     }
                 }
             }
@@ -1061,7 +1066,7 @@ namespace fcn
                     std::size_t const prev = (i == 0) ? poly.size() - 1 : i - 1;
                     std::size_t const next = (i + 1 == poly.size()) ? 0 : i + 1;
 
-                    int64_t const z = crossZ(poly[prev], poly[i], poly[next]);
+                    int64_t const z = crossZ(poly.at(prev), poly.at(i), poly.at(next));
                     if (z <= 0) {
                         continue; // not convex (reflex or colinear)
                     }
@@ -1072,15 +1077,15 @@ namespace fcn
                         if (j == prev || j == i || j == next) {
                             continue;
                         }
-                        if (pointInTriangle(poly[j], poly[prev], poly[i], poly[next])) {
+                        if (pointInTriangle(poly.at(j), poly.at(prev), poly.at(i), poly.at(next))) {
                             isEar = false;
                             break;
                         }
                     }
                     if (isEar) {
-                        tris.push_back(poly[prev]);
-                        tris.push_back(poly[i]);
-                        tris.push_back(poly[next]);
+                        tris.push_back(poly.at(prev));
+                        tris.push_back(poly.at(i));
+                        tris.push_back(poly.at(next));
                         poly.erase(poly.begin() + static_cast<std::ptrdiff_t>(i));
                         found = true;
                     }
@@ -1091,16 +1096,21 @@ namespace fcn
                 }
             }
             if (poly.size() == 3) {
-                tris.push_back(poly[0]);
-                tris.push_back(poly[1]);
-                tris.push_back(poly[2]);
+                tris.push_back(poly.at(0));
+                tris.push_back(poly.at(1));
+                tris.push_back(poly.at(2));
             }
 
             // ── Fill using ear-clipped triangles ──
             graphics->setColor(bgColor);
             for (std::size_t ti = 0; ti + 2 < tris.size(); ti += 3) {
                 graphics->fillTriangle(
-                    tris[ti].x, tris[ti].y, tris[ti + 1].x, tris[ti + 1].y, tris[ti + 2].x, tris[ti + 2].y);
+                    tris.at(ti).x,
+                    tris.at(ti).y,
+                    tris.at(ti + 1).x,
+                    tris.at(ti + 1).y,
+                    tris.at(ti + 2).x,
+                    tris.at(ti + 2).y);
             }
 
             // When the tail has its own colour, repaint the triangulation
@@ -1131,12 +1141,12 @@ namespace fcn
                     graphics->setColor(tailColor);
                     for (std::size_t ti = 0; ti + 2 < tris.size(); ti += 3) {
                         graphics->fillTriangle(
-                            tris[ti].x - tailRect.x,
-                            tris[ti].y - tailRect.y,
-                            tris[ti + 1].x - tailRect.x,
-                            tris[ti + 1].y - tailRect.y,
-                            tris[ti + 2].x - tailRect.x,
-                            tris[ti + 2].y - tailRect.y);
+                            tris.at(ti).x - tailRect.x,
+                            tris.at(ti).y - tailRect.y,
+                            tris.at(ti + 1).x - tailRect.x,
+                            tris.at(ti + 1).y - tailRect.y,
+                            tris.at(ti + 2).x - tailRect.x,
+                            tris.at(ti + 2).y - tailRect.y);
                     }
                     graphics->popClipArea();
                 }
@@ -1191,10 +1201,10 @@ namespace fcn
                     static_cast<int>(lroundf(static_cast<float>(tcX) + (ux * dist))),
                     static_cast<int>(lroundf(static_cast<float>(tcY) + (uy * dist))));
                 graphics->setColor(bgColor);
-                graphics->drawFillCircle(c, static_cast<unsigned int>(dotR[i]));
+                graphics->drawFillCircle(c, static_cast<unsigned int>(dotR.at(i)));
                 if (getBorderSize() > 0) {
                     graphics->setColor(getBorderColor());
-                    graphics->drawCircle(c, static_cast<unsigned int>(dotR[i]));
+                    graphics->drawCircle(c, static_cast<unsigned int>(dotR.at(i)));
                 }
             }
         }
@@ -1213,8 +1223,8 @@ namespace fcn
                 float const dashLen = 5.0F;
                 float const gapLen  = 3.0F;
                 for (std::size_t i = 0; i < outline.size(); ++i) {
-                    Point const & a = outline[i];
-                    Point const & b = outline[(i + 1) % outline.size()];
+                    Point const & a = outline.at(i);
+                    Point const & b = outline.at((i + 1) % outline.size());
                     float const dx  = static_cast<float>(b.x - a.x);
                     float const dy  = static_cast<float>(b.y - a.y);
                     float const len = std::sqrt((dx * dx) + (dy * dy));
@@ -1235,7 +1245,7 @@ namespace fcn
                 }
             } else {
                 for (std::size_t i = 0; i + 1 < outline.size(); ++i) {
-                    graphics->drawLine(outline[i].x, outline[i].y, outline[i + 1].x, outline[i + 1].y);
+                    graphics->drawLine(outline.at(i).x, outline.at(i).y, outline.at(i + 1).x, outline.at(i + 1).y);
                 }
                 graphics->drawLine(outline.back().x, outline.back().y, outline.front().x, outline.front().y);
             }

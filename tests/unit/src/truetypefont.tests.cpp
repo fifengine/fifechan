@@ -4,6 +4,8 @@
 // Standard library includes
 #include <algorithm>
 #include <filesystem>
+#include <memory>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -132,8 +134,8 @@ TEST_CASE("TrueTypeFont wraps OpenMoji font correctly", "[unit][truetypefont][em
         SKIP("OpenMoji-color-colr0_svg.ttf not found");
     }
 
-    fcn::sdl3::TrueTypeFont* font = nullptr;
-    REQUIRE_NOTHROW(font = new fcn::sdl3::TrueTypeFont(fontPath.string(), 22));
+    std::unique_ptr<fcn::sdl3::TrueTypeFont> font;
+    REQUIRE_NOTHROW(font = std::make_unique<fcn::sdl3::TrueTypeFont>(fontPath.string(), 22));
     REQUIRE(font != nullptr);
 
     // 📁 folder emoji
@@ -143,8 +145,6 @@ TEST_CASE("TrueTypeFont wraps OpenMoji font correctly", "[unit][truetypefont][em
 
     int const height = font->getHeight();
     CHECK(height > 0);
-
-    delete font;
 }
 
 TEST_CASE("TrueTypeFont draws emoji glyph without crashing", "[unit][truetypefont][emoji]")
@@ -156,8 +156,8 @@ TEST_CASE("TrueTypeFont draws emoji glyph without crashing", "[unit][truetypefon
         SKIP("OpenMoji-color-colr0_svg.ttf not found");
     }
 
-    fcn::sdl3::TrueTypeFont* font = nullptr;
-    REQUIRE_NOTHROW(font = new fcn::sdl3::TrueTypeFont(fontPath.string(), 22));
+    std::unique_ptr<fcn::sdl3::TrueTypeFont> font;
+    REQUIRE_NOTHROW(font = std::make_unique<fcn::sdl3::TrueTypeFont>(fontPath.string(), 22));
     REQUIRE(font != nullptr);
 
     fcn::sdl3::Graphics graphics;
@@ -165,15 +165,13 @@ TEST_CASE("TrueTypeFont draws emoji glyph without crashing", "[unit][truetypefon
     graphics._beginDraw();
 
     std::string const folderEmoji = "\xf0\x9f\x93\x81"; // 📁
-    graphics.setFont(font);
+    graphics.setFont(font.get());
     graphics.setColor(fcn::Color(255, 255, 255, 255));
 
     // This should not throw or crash
     REQUIRE_NOTHROW(graphics.drawText(folderEmoji, 10, 10, fcn::Graphics::Alignment::Left));
 
     graphics._endDraw();
-
-    delete font;
 }
 
 TEST_CASE("TrueTypeFont renders multiple emoji glyphs in sequence", "[unit][truetypefont][emoji]")
@@ -185,8 +183,8 @@ TEST_CASE("TrueTypeFont renders multiple emoji glyphs in sequence", "[unit][true
         SKIP("OpenMoji-color-colr0_svg.ttf not found");
     }
 
-    fcn::sdl3::TrueTypeFont* font = nullptr;
-    REQUIRE_NOTHROW(font = new fcn::sdl3::TrueTypeFont(fontPath.string(), 22));
+    std::unique_ptr<fcn::sdl3::TrueTypeFont> font;
+    REQUIRE_NOTHROW(font = std::make_unique<fcn::sdl3::TrueTypeFont>(fontPath.string(), 22));
     REQUIRE(font != nullptr);
 
     fcn::sdl3::Graphics graphics;
@@ -201,7 +199,7 @@ TEST_CASE("TrueTypeFont renders multiple emoji glyphs in sequence", "[unit][true
         "\xe2\x9a\x99\xef\xb8\x8f" // ⚙️ gear
     };
 
-    graphics.setFont(font);
+    graphics.setFont(font.get());
     graphics.setColor(fcn::Color(255, 255, 255, 255));
 
     int xPos = 10;
@@ -213,8 +211,6 @@ TEST_CASE("TrueTypeFont renders multiple emoji glyphs in sequence", "[unit][true
     }
 
     graphics._endDraw();
-
-    delete font;
 }
 
 // ─── Color Font Surface Tests (direct SDL_ttf) ──────────────────────────────
@@ -271,14 +267,16 @@ TEST_CASE("TTF_RenderText_Blended produces non-empty pixel data for emoji", "[un
     // Check that the surface has non-zero pixel data
     // For a color emoji, we expect actual color values, not just alpha
     bool hasColorData     = false;
-    Uint8 const * pixels  = static_cast<Uint8 const *>(surface->pixels);
     int const totalPixels = surface->w * surface->h;
+    std::span<Uint8 const> const pixels(
+        static_cast<Uint8 const *>(surface->pixels),
+        static_cast<std::size_t>(surface->pitch) * static_cast<std::size_t>(surface->h));
 
     for (int i = 0; i < totalPixels; ++i) {
-        int const offset = i * 4;              // 4 bytes per pixel (ARGB)
-        Uint8 const r    = pixels[offset + 1]; // ARGB layout
-        Uint8 const g    = pixels[offset + 2];
-        Uint8 const b    = pixels[offset + 3];
+        std::size_t const offset = static_cast<std::size_t>(i) * 4U;      // 4 bytes per pixel (ARGB)
+        Uint8 const r            = pixels.subspan(offset + 1, 1).front(); // ARGB layout
+        Uint8 const g            = pixels.subspan(offset + 2, 1).front();
+        Uint8 const b            = pixels.subspan(offset + 3, 1).front();
         if (r > 0 || g > 0 || b > 0) {
             hasColorData = true;
             break;
@@ -365,8 +363,8 @@ TEST_CASE("TrueTypeFont wrapper works with regular TTF font", "[unit][truetypefo
         SKIP("ArchitectsDaughter.ttf not found");
     }
 
-    fcn::sdl3::TrueTypeFont* font = nullptr;
-    REQUIRE_NOTHROW(font = new fcn::sdl3::TrueTypeFont(fontPath.string(), 22));
+    std::unique_ptr<fcn::sdl3::TrueTypeFont> font;
+    REQUIRE_NOTHROW(font = std::make_unique<fcn::sdl3::TrueTypeFont>(fontPath.string(), 22));
     REQUIRE(font != nullptr);
 
     CHECK(font->getWidth("Hello") > 0);
@@ -376,11 +374,9 @@ TEST_CASE("TrueTypeFont wrapper works with regular TTF font", "[unit][truetypefo
     graphics.setTarget(env.mRenderer, 256, 256);
     graphics._beginDraw();
 
-    graphics.setFont(font);
+    graphics.setFont(font.get());
     graphics.setColor(fcn::Color(255, 255, 255, 255));
     REQUIRE_NOTHROW(graphics.drawText("Hello World", 10, 10, fcn::Graphics::Alignment::Left));
 
     graphics._endDraw();
-
-    delete font;
 }

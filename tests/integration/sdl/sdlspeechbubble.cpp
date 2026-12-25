@@ -23,6 +23,7 @@
 #include <format>
 #include <iostream>
 #include <memory>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -121,7 +122,7 @@ std::filesystem::path Application::getExecutableDir()
 {
 #ifdef __linux__
     return std::filesystem::read_symlink("/proc/self/exe").parent_path();
-#elif defined(_WIN32)
+#elifdef _WIN32
     char buffer[MAX_PATH] = {0};
     GetModuleFileNameA(nullptr, buffer, MAX_PATH);
     return std::filesystem::path(buffer).parent_path();
@@ -488,9 +489,9 @@ void Application::showPage(int index)
             auto iconBox = std::make_unique<fcn::Container>();
             iconBox->setDimension(fcn::Rectangle(4, 4, iconSize, iconSize));
             iconBox->setOpaque(true);
-            iconBox->setBaseColor(iconColors[i]);
+            iconBox->setBaseColor(iconColors.at(i));
 
-            auto optionLabel = std::make_unique<fcn::Label>(options[i].label);
+            auto optionLabel = std::make_unique<fcn::Label>(options.at(i).label);
             optionLabel->setPosition(iconSize + 12, 10);
             optionLabel->adjustSize();
 
@@ -500,7 +501,7 @@ void Application::showPage(int index)
             optionBox->add(iconBoxPtr);
             optionBox->add(optionLabelPtr);
 
-            auto listener     = std::make_unique<OptionMouseListener>(feedbackLabel.get(), options[i].label);
+            auto listener     = std::make_unique<OptionMouseListener>(feedbackLabel.get(), options.at(i).label);
             auto* listenerPtr = listener.get();
             optionBox->addMouseListener(listenerPtr);
 
@@ -593,19 +594,21 @@ void Application::run()
 
 int main(int argc, char** argv)
 {
-    int screenshotPage          = 0;
+    int screenshotPage = 0;
+    std::span<char* const> const args(argv, static_cast<std::size_t>(argc));
     char const * screenshotFile = nullptr;
     for (int i = 1; i < argc; ++i) {
-        if (std::strcmp(argv[i], "--screenshot") == 0 && i + 2 < argc) {
-            std::string_view const pageArg{argv[i + 1]};
+        std::size_t const argIndex = static_cast<std::size_t>(i);
+        if (std::strcmp(args.subspan(argIndex, 1).front(), "--screenshot") == 0 && i + 2 < argc) {
+            std::string_view const pageArg{args.subspan(argIndex + 1, 1).front()};
             int page               = 0;
-            auto const parseResult = std::from_chars(pageArg.data(), pageArg.data() + pageArg.size(), page);
-            if (parseResult.ec != std::errc{} || parseResult.ptr != pageArg.data() + pageArg.size()) {
+            auto const parseResult = std::from_chars(pageArg.begin(), pageArg.end(), page);
+            if (parseResult.ec != std::errc{} || parseResult.ptr != pageArg.end()) {
                 std::cerr << "Invalid --screenshot page: " << pageArg << '\n';
                 return 1;
             }
             screenshotPage = page;
-            screenshotFile = argv[i + 2];
+            screenshotFile = args.subspan(argIndex + 2, 1).front();
             i += 2;
         }
     }

@@ -96,7 +96,7 @@ namespace
 
 TEST_CASE("Gui starts text input when a text field gains focus", "[unit][gui][textinput][sdl3]")
 {
-    SDLWindowEnvironment env;
+    SDLWindowEnvironment const env;
     fcn::Container top;
     fcn::TextField field;
     top.add(&field);
@@ -115,7 +115,7 @@ TEST_CASE("Gui starts text input when a text field gains focus", "[unit][gui][te
 
 TEST_CASE("Gui stops text input when focus moves to a button", "[unit][gui][textinput][sdl3]")
 {
-    SDLWindowEnvironment env;
+    SDLWindowEnvironment const env;
     fcn::Container top;
     fcn::TextField field;
     fcn::Button button;
@@ -138,7 +138,7 @@ TEST_CASE("Gui stops text input when focus moves to a button", "[unit][gui][text
 
 TEST_CASE("Gui keeps text input active between text widgets", "[unit][gui][textinput][sdl3]")
 {
-    SDLWindowEnvironment env;
+    SDLWindowEnvironment const env;
     fcn::Container top;
     fcn::TextField field;
     fcn::TextBox box;
@@ -161,7 +161,7 @@ TEST_CASE("Gui keeps text input active between text widgets", "[unit][gui][texti
 
 TEST_CASE("Gui focusNone stops text input immediately", "[unit][gui][textinput][sdl3]")
 {
-    SDLWindowEnvironment env;
+    SDLWindowEnvironment const env;
     fcn::Container top;
     fcn::TextField field;
     top.add(&field);
@@ -181,7 +181,7 @@ TEST_CASE("Gui focusNone stops text input immediately", "[unit][gui][textinput][
 
 TEST_CASE("Gui clearing the input stops text input", "[unit][gui][textinput][sdl3]")
 {
-    SDLWindowEnvironment env;
+    SDLWindowEnvironment const env;
     fcn::Container top;
     fcn::TextField field;
     top.add(&field);
@@ -202,7 +202,7 @@ TEST_CASE("Gui clearing the input stops text input", "[unit][gui][textinput][sdl
 
 TEST_CASE("Gui destructor stops text input", "[unit][gui][textinput][sdl3]")
 {
-    SDLWindowEnvironment env;
+    SDLWindowEnvironment const env;
     fcn::Container top;
     fcn::TextField field;
     top.add(&field);
@@ -222,7 +222,7 @@ TEST_CASE("Gui destructor stops text input", "[unit][gui][textinput][sdl3]")
 
 TEST_CASE("Gui stops text input when the focused field becomes read-only", "[unit][gui][textinput][sdl3]")
 {
-    SDLWindowEnvironment env;
+    SDLWindowEnvironment const env;
     fcn::Container top;
     fcn::TextField field;
     top.add(&field);
@@ -243,7 +243,7 @@ TEST_CASE("Gui stops text input when the focused field becomes read-only", "[uni
 
 TEST_CASE("Gui stops text input when the focused field becomes disabled", "[unit][gui][textinput][sdl3]")
 {
-    SDLWindowEnvironment env;
+    SDLWindowEnvironment const env;
     fcn::Container top;
     fcn::TextField field;
     top.add(&field);
@@ -264,7 +264,7 @@ TEST_CASE("Gui stops text input when the focused field becomes disabled", "[unit
 
 TEST_CASE("Gui stops text input when an ancestor is hidden", "[unit][gui][textinput][sdl3]")
 {
-    SDLWindowEnvironment env;
+    SDLWindowEnvironment const env;
     fcn::Container top;
     fcn::Container panel;
     fcn::TextField field;
@@ -287,7 +287,7 @@ TEST_CASE("Gui stops text input when an ancestor is hidden", "[unit][gui][textin
 
 TEST_CASE("Gui keeps text input active across unchanged frames", "[unit][gui][textinput][sdl3]")
 {
-    SDLWindowEnvironment env;
+    SDLWindowEnvironment const env;
     fcn::Container top;
     fcn::TextField field;
     top.add(&field);
@@ -306,7 +306,7 @@ TEST_CASE("Gui keeps text input active across unchanged frames", "[unit][gui][te
 
 TEST_CASE("Gui stops text input on the old input before destroying it", "[unit][gui][textinput][sdl3]")
 {
-    SDLWindowEnvironment env;
+    SDLWindowEnvironment const env;
     fcn::Container top;
     fcn::TextField field;
     top.add(&field);
@@ -330,7 +330,7 @@ TEST_CASE("Gui stops text input on the old input before destroying it", "[unit][
 
 TEST_CASE("Gui clears text input when the top widget is replaced", "[unit][gui][textinput][sdl3]")
 {
-    SDLWindowEnvironment env;
+    SDLWindowEnvironment const env;
     fcn::Container top;
     fcn::TextField field;
     top.add(&field);
@@ -364,7 +364,7 @@ TEST_CASE("Gui delivers GenericInput text to the focused text field", "[unit][gu
     gui.setTop(&top);
     gui.setInput(std::make_unique<fcn::GenericInput>());
 
-    auto* const input = static_cast<fcn::GenericInput*>(gui.getInput());
+    auto* const input = dynamic_cast<fcn::GenericInput*>(gui.getInput());
 
     field.requestFocus();
     input->pushTextInput("abc");
@@ -385,7 +385,7 @@ TEST_CASE("Gui drops GenericInput text when no text widget is focused", "[unit][
     gui.setTop(&top);
     gui.setInput(std::make_unique<fcn::GenericInput>());
 
-    auto* const input = static_cast<fcn::GenericInput*>(gui.getInput());
+    auto* const input = dynamic_cast<fcn::GenericInput*>(gui.getInput());
 
     button.requestFocus();
     input->pushTextInput("abc");

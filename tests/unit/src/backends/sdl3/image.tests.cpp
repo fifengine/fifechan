@@ -4,6 +4,8 @@
 // Standard library includes
 #include <algorithm>
 #include <filesystem>
+#include <iterator>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -106,32 +108,38 @@ namespace
         // Lock surface for direct pixel access
         SDL_LockSurface(surface);
 
-        auto* pixels = static_cast<uint32_t*>(surface->pixels);
+        std::span<uint32_t> const pixels(
+            static_cast<uint32_t*>(surface->pixels),
+            static_cast<std::size_t>(surface->pitch / static_cast<int>(sizeof(uint32_t))) *
+                static_cast<std::size_t>(surface->h));
+        auto pixelAt = [&pixels](std::size_t index) -> uint32_t& {
+            return *std::next(pixels.begin(), static_cast<std::ptrdiff_t>(index));
+        };
 
         // Row 0: Magenta (top-left), Red (top-right)
         // (0,0) = Magenta (color key), (1,0) = Red
-        pixels[0] = SDL_MapSurfaceRGBA(surface, MAGENTA_R, MAGENTA_G, MAGENTA_B, 255);
-        pixels[1] = SDL_MapSurfaceRGBA(surface, RED_R, RED_G, RED_B, 255);
-        pixels[2] = SDL_MapSurfaceRGBA(surface, RED_R, RED_G, RED_B, 255);
-        pixels[3] = SDL_MapSurfaceRGBA(surface, RED_R, RED_G, RED_B, 255);
+        pixelAt(0) = SDL_MapSurfaceRGBA(surface, MAGENTA_R, MAGENTA_G, MAGENTA_B, 255);
+        pixelAt(1) = SDL_MapSurfaceRGBA(surface, RED_R, RED_G, RED_B, 255);
+        pixelAt(2) = SDL_MapSurfaceRGBA(surface, RED_R, RED_G, RED_B, 255);
+        pixelAt(3) = SDL_MapSurfaceRGBA(surface, RED_R, RED_G, RED_B, 255);
 
         // Row 1: Green, Magenta (x3)
-        pixels[4] = SDL_MapSurfaceRGBA(surface, GREEN_R, GREEN_G, GREEN_B, 255);
-        pixels[5] = SDL_MapSurfaceRGBA(surface, MAGENTA_R, MAGENTA_G, MAGENTA_B, 255);
-        pixels[6] = SDL_MapSurfaceRGBA(surface, MAGENTA_R, MAGENTA_G, MAGENTA_B, 255);
-        pixels[7] = SDL_MapSurfaceRGBA(surface, MAGENTA_R, MAGENTA_G, MAGENTA_B, 255);
+        pixelAt(4) = SDL_MapSurfaceRGBA(surface, GREEN_R, GREEN_G, GREEN_B, 255);
+        pixelAt(5) = SDL_MapSurfaceRGBA(surface, MAGENTA_R, MAGENTA_G, MAGENTA_B, 255);
+        pixelAt(6) = SDL_MapSurfaceRGBA(surface, MAGENTA_R, MAGENTA_G, MAGENTA_B, 255);
+        pixelAt(7) = SDL_MapSurfaceRGBA(surface, MAGENTA_R, MAGENTA_G, MAGENTA_B, 255);
 
         // Row 2: Blue, Blue, Magenta, Blue
-        pixels[8]  = SDL_MapSurfaceRGBA(surface, BLUE_R, BLUE_G, BLUE_B, 255);
-        pixels[9]  = SDL_MapSurfaceRGBA(surface, BLUE_R, BLUE_G, BLUE_B, 255);
-        pixels[10] = SDL_MapSurfaceRGBA(surface, MAGENTA_R, MAGENTA_G, MAGENTA_B, 255);
-        pixels[11] = SDL_MapSurfaceRGBA(surface, BLUE_R, BLUE_G, BLUE_B, 255);
+        pixelAt(8)  = SDL_MapSurfaceRGBA(surface, BLUE_R, BLUE_G, BLUE_B, 255);
+        pixelAt(9)  = SDL_MapSurfaceRGBA(surface, BLUE_R, BLUE_G, BLUE_B, 255);
+        pixelAt(10) = SDL_MapSurfaceRGBA(surface, MAGENTA_R, MAGENTA_G, MAGENTA_B, 255);
+        pixelAt(11) = SDL_MapSurfaceRGBA(surface, BLUE_R, BLUE_G, BLUE_B, 255);
 
         // Row 3: All blue
-        pixels[12] = SDL_MapSurfaceRGBA(surface, BLUE_R, BLUE_G, BLUE_B, 255);
-        pixels[13] = SDL_MapSurfaceRGBA(surface, BLUE_R, BLUE_G, BLUE_B, 255);
-        pixels[14] = SDL_MapSurfaceRGBA(surface, BLUE_R, BLUE_G, BLUE_B, 255);
-        pixels[15] = SDL_MapSurfaceRGBA(surface, BLUE_R, BLUE_G, BLUE_B, 255);
+        pixelAt(12) = SDL_MapSurfaceRGBA(surface, BLUE_R, BLUE_G, BLUE_B, 255);
+        pixelAt(13) = SDL_MapSurfaceRGBA(surface, BLUE_R, BLUE_G, BLUE_B, 255);
+        pixelAt(14) = SDL_MapSurfaceRGBA(surface, BLUE_R, BLUE_G, BLUE_B, 255);
+        pixelAt(15) = SDL_MapSurfaceRGBA(surface, BLUE_R, BLUE_G, BLUE_B, 255);
 
         SDL_UnlockSurface(surface);
 
@@ -329,23 +337,29 @@ TEST_CASE("Image pixel access without magenta color key", "[unit][image][pixel]"
     // Lock for direct pixel access
     SDL_LockSurface(surface);
 
-    auto* pixels = static_cast<uint32_t*>(surface->pixels);
+    std::span<uint32_t> const pixels(
+        static_cast<uint32_t*>(surface->pixels),
+        static_cast<std::size_t>(surface->pitch / static_cast<int>(sizeof(uint32_t))) *
+            static_cast<std::size_t>(surface->h));
+    auto pixelAt = [&pixels](std::size_t index) -> uint32_t& {
+        return *std::next(pixels.begin(), static_cast<std::ptrdiff_t>(index));
+    };
 
     // Row 0: Red, Green, Blue, Yellow
-    pixels[0] = SDL_MapSurfaceRGBA(surface, 255, 0, 0, 255);
-    pixels[1] = SDL_MapSurfaceRGBA(surface, 0, 255, 0, 255);
-    pixels[2] = SDL_MapSurfaceRGBA(surface, 0, 0, 255, 255);
-    pixels[3] = SDL_MapSurfaceRGBA(surface, 255, 255, 0, 255);
+    pixelAt(0) = SDL_MapSurfaceRGBA(surface, 255, 0, 0, 255);
+    pixelAt(1) = SDL_MapSurfaceRGBA(surface, 0, 255, 0, 255);
+    pixelAt(2) = SDL_MapSurfaceRGBA(surface, 0, 0, 255, 255);
+    pixelAt(3) = SDL_MapSurfaceRGBA(surface, 255, 255, 0, 255);
 
     // Row 1: Cyan, Magenta, White, Black
-    pixels[4] = SDL_MapSurfaceRGBA(surface, 0, 255, 255, 255);
-    pixels[5] = SDL_MapSurfaceRGBA(surface, 255, 0, 255, 255);
-    pixels[6] = SDL_MapSurfaceRGBA(surface, 255, 255, 255, 255);
-    pixels[7] = SDL_MapSurfaceRGBA(surface, 0, 0, 0, 255);
+    pixelAt(4) = SDL_MapSurfaceRGBA(surface, 0, 255, 255, 255);
+    pixelAt(5) = SDL_MapSurfaceRGBA(surface, 255, 0, 255, 255);
+    pixelAt(6) = SDL_MapSurfaceRGBA(surface, 255, 255, 255, 255);
+    pixelAt(7) = SDL_MapSurfaceRGBA(surface, 0, 0, 0, 255);
 
     // Row 2-3: More colors
     for (int i = 8; i < 16; ++i) {
-        pixels[i] = SDL_MapSurfaceRGBA(surface, 128, 128, 128, 255);
+        pixelAt(static_cast<std::size_t>(i)) = SDL_MapSurfaceRGBA(surface, 128, 128, 128, 255);
     }
 
     SDL_UnlockSurface(surface);

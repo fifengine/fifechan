@@ -77,7 +77,7 @@ std::string Application::getExecutablePath()
 {
 #ifdef __linux__
     return std::filesystem::read_symlink("/proc/self/exe").parent_path().string();
-#elif defined(_WIN32)
+#elifdef _WIN32
     char buffer[MAX_PATH];
     GetModuleFileName(nullptr, buffer, MAX_PATH);
     return std::filesystem::path(buffer).parent_path().string();
@@ -144,6 +144,7 @@ void Application::cleanup()
     imageLoader.reset();
     graphics.reset();
     input.reset();
+    font.reset();
     SDL_GL_DestroyContext(glContext);
     SDL_DestroyWindow(window);
     SDL_Quit();
@@ -177,8 +178,9 @@ void Application::init_GUI(int width, int height)
     top->setBaseColor(fcn::Color(220, 220, 220, 255));
     gui->setTop(top.get());
 
-    font = new fcn::ImageFont("fixedfont.bmp", " abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789");
-    fcn::Widget::setGlobalFont(font);
+    font = std::make_unique<fcn::ImageFont>(
+        "fixedfont.bmp", " abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789");
+    fcn::Widget::setGlobalFont(font.get());
 
     fcn::Color const descriptionLabelColor(64, 64, 64, 255);
 

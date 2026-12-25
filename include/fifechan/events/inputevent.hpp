@@ -104,7 +104,7 @@ namespace fcn
              *
              * @see isConsumed()
              */
-            void consume();
+            void consume() const;
 
             /**
              * Checks if the input event is consumed.
@@ -136,7 +136,7 @@ namespace fcn
              * True if the input event is consumed,
              * false otherwise.
              */
-            bool mIsConsumed;
+            mutable bool mIsConsumed;
 
             /**
              * Holds the distributor of the event.

@@ -1,6 +1,7 @@
 build/
 install/
 out/
+coverage/
 vcpkg_installed/
 /docs/doxygen
 .cache/

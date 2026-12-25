@@ -382,8 +382,8 @@ TEST_CASE("Color stream operator outputs correct format", "[unit][color]")
     ss << color;
 
     std::string const output = ss.str();
-    REQUIRE(output.find("r = 10") != std::string::npos);
-    REQUIRE(output.find("g = 20") != std::string::npos);
-    REQUIRE(output.find("b = 30") != std::string::npos);
-    REQUIRE(output.find("a = 40") != std::string::npos);
+    REQUIRE(output.contains("r = 10"));
+    REQUIRE(output.contains("g = 20"));
+    REQUIRE(output.contains("b = 30"));
+    REQUIRE(output.contains("a = 40"));
 }

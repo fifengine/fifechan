@@ -45,8 +45,15 @@ int main(int /*argc*/, char** /*argv*/)
     }
 
     // Append library version to window title
-    std::string const fifeguiVersion = fcn::fifechanVersion();
-    std::string const title          = std::format("FifeGUI v{} - Simple TextBox Demo", fifeguiVersion);
+    std::string title;
+    try {
+        std::string const fifeguiVersion = fcn::fifechanVersion();
+        title                            = std::format("FifeGUI v{} - Simple TextBox Demo", fifeguiVersion);
+    } catch (std::exception const & exc) {
+        std::cerr << "Failed to format window title: " << exc.what() << "\n";
+        SDL_Quit();
+        return 1;
+    }
 
     SDL_Window* window = SDL_CreateWindow(title.c_str(), 800, 600, SDL_WINDOW_OPENGL);
     if (window == nullptr) {

@@ -448,7 +448,7 @@ TEST_CASE("Slider can be dragged inside a ScrollArea", "[unit][slider][gui]")
     Gui gui;
     gui.setTop(&top);
     gui.setInput(std::make_unique<GenericInput>());
-    auto* const input = static_cast<GenericInput*>(gui.getInput());
+    auto* const input = dynamic_cast<GenericInput*>(gui.getInput());
 
     int sliderX = 0;
     int sliderY = 0;

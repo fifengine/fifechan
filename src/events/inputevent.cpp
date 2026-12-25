@@ -66,7 +66,7 @@ namespace fcn
         return mModMask;
     }
 
-    void InputEvent::consume()
+    void InputEvent::consume() const
     {
         mIsConsumed = true;
     }

@@ -184,7 +184,7 @@ namespace
         public:
             int entered = 0;
 
-            void mouseEntered(fcn::MouseEvent&) override
+            void mouseEntered(fcn::MouseEvent& /*mouseEvent*/) override
             {
                 ++entered;
             }
@@ -195,7 +195,7 @@ namespace
         public:
             int actions = 0;
 
-            void action(fcn::ActionEvent const &) override
+            void action(fcn::ActionEvent const & /*actionEvent*/) override
             {
                 ++actions;
             }

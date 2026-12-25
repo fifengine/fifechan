@@ -56,7 +56,7 @@ namespace tests::integration::opengl_sdl::widgets
 
             std::string exePath;
 
-            fcn::ImageFont* font{nullptr};
+            std::unique_ptr<fcn::ImageFont> font;
             std::unique_ptr<fcn::Container> top;
             fcn::Label* label{nullptr};
             fcn::Icon* icon{nullptr};

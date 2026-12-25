@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <filesystem>
 #include <memory>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -53,9 +54,9 @@ namespace
                 }
 
                 // Set up global ImageLoader for Image::load() to work
-                mImageLoader = new fcn::sdl3::ImageLoader();
+                mImageLoader = std::make_unique<fcn::sdl3::ImageLoader>();
                 mImageLoader->setRenderer(mRenderer);
-                fcn::Image::setImageLoader(mImageLoader);
+                fcn::Image::setImageLoader(mImageLoader.get());
             }
 
             ~SDLEnvironment()
@@ -63,8 +64,7 @@ namespace
                 // Clean up the global ImageLoader
                 if (mImageLoader != nullptr) {
                     // Don't set nullptr since that would assert
-                    delete mImageLoader;
-                    mImageLoader = nullptr;
+                    mImageLoader.reset();
                 }
                 SDL_DestroyRenderer(mRenderer);
                 SDL_DestroyWindow(mWindow);
@@ -76,9 +76,9 @@ namespace
             SDLEnvironment(SDLEnvironment&&)                  = delete;
             SDLEnvironment& operator=(SDLEnvironment&&)       = delete;
 
-            SDL_Window* mWindow                  = nullptr;
-            SDL_Renderer* mRenderer              = nullptr;
-            fcn::sdl3::ImageLoader* mImageLoader = nullptr;
+            SDL_Window* mWindow     = nullptr;
+            SDL_Renderer* mRenderer = nullptr;
+            std::unique_ptr<fcn::sdl3::ImageLoader> mImageLoader;
     };
 
     // Emulates backends (such as OpenGL) that discard the CPU pixel buffer
@@ -163,7 +163,7 @@ namespace
         static std::string const fixedfontGlyphs = " abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
         std::string const stem = fontPath.filename().string();
-        if (stem.find("rpg") != std::string::npos) {
+        if (stem.contains("rpg")) {
             return rpgfontGlyphs;
         }
         return fixedfontGlyphs;
@@ -222,7 +222,7 @@ TEST_CASE("ImageFont constructor loads font and extracts glyph coordinates", "[u
 
     // Use the glyph string appropriate for the font being loaded
     std::string const glyphs = getGlyphString(fontPath);
-    fcn::ImageFont font(fontPath.string(), glyphs, cfg);
+    fcn::ImageFont const font(fontPath.string(), glyphs, cfg);
 
     // Verify the font image was loaded
     // Check that some valid glyphs have non-zero widths
@@ -263,7 +263,7 @@ TEST_CASE("ImageFont getWidth returns correct values for glyphs", "[unit][imagef
 
     // Use the appropriate glyph string for the font being loaded
     std::string const glyphs = getGlyphString(fontPath);
-    fcn::ImageFont font(fontPath.string(), glyphs, cfg);
+    fcn::ImageFont const font(fontPath.string(), glyphs, cfg);
 
     // Test space character width (always valid)
     int const spaceWidth = font.getWidth(' ');
@@ -392,7 +392,7 @@ TEST_CASE("ImageFont getWidth handles empty string_view", "[unit][imagefont][wid
 
     // Use the appropriate glyph string for the font being loaded
     std::string const glyphs = getGlyphString(fontPath);
-    fcn::ImageFont font(fontPath.string(), glyphs, cfg);
+    fcn::ImageFont const font(fontPath.string(), glyphs, cfg);
 
     // getWidth with empty string should return -mGlyphSpacing (which is 0 by default)
     int const emptyWidth = font.getWidth(std::string_view{});
@@ -484,13 +484,13 @@ TEST_CASE("ImageFont drawGlyph uses correct texture coordinates", "[unit][imagef
 
     // Load font with specific glyph string
     std::string const glyphs = " ABC";
-    fcn::ImageFont* font     = nullptr;
+    std::unique_ptr<fcn::ImageFont> font;
 
     fcn::ImageFontConfig cfgPtr;
     cfgPtr.strategy     = fcn::SeparatorStrategy::BorderDominant;
     cfgPtr.verbose      = true;
     cfgPtr.glyphPadding = 0;
-    REQUIRE_NOTHROW(font = new fcn::ImageFont(fontPath.string(), glyphs, cfgPtr));
+    REQUIRE_NOTHROW(font = std::make_unique<fcn::ImageFont>(fontPath.string(), glyphs, cfgPtr));
 
     // Get the internal image to verify texture coordinates are extracted
     // We need to access the private mImage,  but we can test via drawGlyph
@@ -519,8 +519,6 @@ TEST_CASE("ImageFont drawGlyph uses correct texture coordinates", "[unit][imagef
     CHECK(bWidth == static_cast<int>(font->getWidth('B')));
 
     graphics._endDraw();
-
-    delete font;
 }
 
 TEST_CASE("ImageFont renders multiple glyphs in sequence", "[unit][imagefont][render]")
@@ -587,7 +585,7 @@ TEST_CASE("ImageFont scanned glyphs have non-zero widths", "[unit][imagefont][no
     // Use the appropriate glyph string for the font being loaded
     std::string const glyphs = getGlyphString(fontPath);
 
-    fcn::ImageFont font(fontPath.string(), glyphs);
+    fcn::ImageFont const font(fontPath.string(), glyphs);
 
     for (char const c : glyphs) {
         std::string const infoMsg(1, c);
@@ -617,10 +615,10 @@ TEST_CASE("ImageFont constructor with Image* loads font", "[unit][imagefont][ima
     REQUIRE(fontImage != nullptr);
 
     // Create ImageFont from Image pointer
-    std::string const glyphs    = " ABC";
-    fcn::ImageFont const * font = nullptr;
+    std::string const glyphs = " ABC";
+    std::unique_ptr<fcn::ImageFont> font;
 
-    REQUIRE_NOTHROW(font = new fcn::ImageFont(fontImage, glyphs));
+    REQUIRE_NOTHROW(font = std::make_unique<fcn::ImageFont>(fontImage, glyphs));
 
     // Verify the font works correctly
     CHECK(font->getWidth('A') > 0);
@@ -635,8 +633,7 @@ TEST_CASE("ImageFont constructor with Image* loads font", "[unit][imagefont][ima
             font->getWidth(static_cast<unsigned char>(glyph)) == fileFont.getWidth(static_cast<unsigned char>(glyph)));
     }
 
-    // Clean up, ImageFont takes ownership of the image
-    delete font;
+    // ImageFont takes ownership of the image
 }
 
 TEST_CASE("ImageFont drawString draws entire string", "[unit][imagefont][drawstring]")
@@ -659,7 +656,7 @@ TEST_CASE("ImageFont drawString draws entire string", "[unit][imagefont][drawstr
 
     // Use the appropriate glyph string for the font being loaded
     std::string const glyphs = getGlyphString(fontPath);
-    fcn::ImageFont font(fontPath.string(), glyphs, cfg);
+    fcn::ImageFont const font(fontPath.string(), glyphs, cfg);
 
     // Create SDL Graphics
     fcn::sdl3::Graphics graphics;
@@ -765,7 +762,7 @@ TEST_CASE("ImageFont getWidth with string_view containing unknown chars", "[unit
     cfg.glyphPadding = 0;
 
     std::string const glyphs = "ABC";
-    fcn::ImageFont font(fontPath.string(), glyphs, cfg);
+    fcn::ImageFont const font(fontPath.string(), glyphs, cfg);
 
     // String with known chars should work
     int const knownWidth = font.getWidth(std::string_view("ABC"));
@@ -875,7 +872,7 @@ TEST_CASE("ImageFont getStringIndexAt finds correct index", "[unit][imagefont][i
 
     // Use the appropriate glyph string for the font being loaded
     std::string const glyphs = getGlyphString(fontPath);
-    fcn::ImageFont font(fontPath.string(), glyphs, cfg);
+    fcn::ImageFont const font(fontPath.string(), glyphs, cfg);
 
     std::string const testString = "ABC";
 
@@ -911,12 +908,12 @@ TEST_CASE("ImageFont getStringIndexAt handles x beyond total width", "[unit][ima
 
     // Use the appropriate glyph string for the font being loaded
     std::string const glyphs = getGlyphString(fontPath);
-    fcn::ImageFont font(fontPath.string(), glyphs, cfg);
+    fcn::ImageFont const font(fontPath.string(), glyphs, cfg);
 
     std::string const testString = "ABC";
 
     // Requesting index beyond total width should return text.size()
-    int beyondWidth = font.getWidth(testString) + 100;
+    int const beyondWidth = font.getWidth(testString) + 100;
     CHECK(font.getStringIndexAt(testString, beyondWidth) == static_cast<int>(testString.size()));
 
     // Requesting index at negative position should return 0
@@ -957,15 +954,12 @@ TEST_CASE("ImageFont renderToSurface works after the source pixels are discarded
     CHECK(surface->h == font.getHeight());
 
     REQUIRE(SDL_LockSurface(surface.get()));
-    auto const * const renderedPixels = static_cast<Uint32 const *>(surface->pixels);
-    bool hasVisiblePixel              = false;
-    int const pixelCount              = surface->h * (surface->pitch / static_cast<int>(sizeof(Uint32)));
-    for (int i = 0; i < pixelCount; ++i) {
-        if (renderedPixels[i] != 0) {
-            hasVisiblePixel = true;
-            break;
-        }
-    }
+    int const pixelCount = surface->h * (surface->pitch / static_cast<int>(sizeof(Uint32)));
+    std::span<Uint32 const> const renderedPixels(
+        static_cast<Uint32 const *>(surface->pixels), static_cast<std::size_t>(pixelCount));
+    bool const hasVisiblePixel = std::ranges::any_of(renderedPixels, [](Uint32 const pixel) {
+        return pixel != 0;
+    });
     SDL_UnlockSurface(surface.get());
 
     CHECK(hasVisiblePixel);

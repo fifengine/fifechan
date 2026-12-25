@@ -83,7 +83,7 @@ std::string Application::getExecutablePath()
 {
 #ifdef __linux__
     return std::filesystem::read_symlink("/proc/self/exe").parent_path().string();
-#elif defined(_WIN32)
+#elifdef _WIN32
     char buffer[MAX_PATH];
     GetModuleFileName(nullptr, buffer, MAX_PATH);
     return std::filesystem::path(buffer).parent_path().string();

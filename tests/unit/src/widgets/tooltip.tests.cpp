@@ -107,8 +107,8 @@ TEST_CASE("Tooltip extended content with ALT modifier", "[unit][tooltip]")
 
     REQUIRE(tip.isExtendedView());
     std::string const content = tip.getCurrentContent();
-    REQUIRE(content.find("Normal") != std::string::npos);
-    REQUIRE(content.find("Extended") != std::string::npos);
+    REQUIRE(content.contains("Normal"));
+    REQUIRE(content.contains("Extended"));
 }
 
 TEST_CASE("Tooltip extended without ALT is not extended", "[unit][tooltip]")
@@ -151,8 +151,8 @@ TEST_CASE("Tooltip extended with modified content starting with normal", "[unit]
 
     // The duplicate prefix "Base" should be stripped
     std::string const content = tip.getCurrentContent();
-    REQUIRE(content.find("Base") != std::string::npos);
-    REQUIRE(content.find("Details") != std::string::npos);
+    REQUIRE(content.contains("Base"));
+    REQUIRE(content.contains("Details"));
 }
 
 TEST_CASE("Tooltip endHover clears extended state", "[unit][tooltip]")
@@ -206,7 +206,7 @@ TEST_CASE("Tooltip generateNormalContent with content function", "[unit][tooltip
 {
     Tooltip tip;
     TooltipSpec spec;
-    spec.content = [](int widgetId) {
+    spec.content = [](int /*widgetId*/) {
         return std::string("Widget-specific content");
     };
     tip.setSpec(spec);
@@ -256,8 +256,8 @@ TEST_CASE("Tooltip update with ALT enables extended view", "[unit][tooltip][edge
     tip.update(0, 0x100);
     REQUIRE(tip.isExtendedView());
     std::string const content = tip.getCurrentContent();
-    REQUIRE(content.find("Normal text") != std::string::npos);
-    REQUIRE(content.find("Modified text") != std::string::npos);
+    REQUIRE(content.contains("Normal text"));
+    REQUIRE(content.contains("Modified text"));
 }
 
 TEST_CASE("Tooltip update disables extended view when ALT released", "[unit][tooltip][edge]")
@@ -424,9 +424,9 @@ TEST_CASE("Tooltip extended content strips duplicate prefix correctly", "[unit][
 
     std::string const content = tip.getCurrentContent();
     // "Prefix text" should be stripped from modified content
-    REQUIRE(content.find("details here") != std::string::npos);
+    REQUIRE(content.contains("details here"));
     // Normal content should remain
-    REQUIRE(content.find("Prefix text more stuff") != std::string::npos);
+    REQUIRE(content.contains("Prefix text more stuff"));
 }
 
 TEST_CASE("Tooltip isHovering and isExtendedView states", "[unit][tooltip][edge]")

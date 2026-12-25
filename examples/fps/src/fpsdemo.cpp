@@ -1004,24 +1004,24 @@ void FPSDemo::initOpenGL()
     glLoadIdentity();
 
     // Init Light
-    Light2Ambient[0] = 0.5F;
-    Light2Ambient[1] = 0.4F;
-    Light2Ambient[2] = 0.7F;
-    Light2Ambient[3] = 1.0F;
+    Light2Ambient.at(0) = 0.5F;
+    Light2Ambient.at(1) = 0.4F;
+    Light2Ambient.at(2) = 0.7F;
+    Light2Ambient.at(3) = 1.0F;
 
-    Light2Diffuse[0] = 1.0F;
-    Light2Diffuse[1] = 1.0F;
-    Light2Diffuse[2] = 1.0F;
-    Light2Diffuse[3] = 1.0F;
+    Light2Diffuse.at(0) = 1.0F;
+    Light2Diffuse.at(1) = 1.0F;
+    Light2Diffuse.at(2) = 1.0F;
+    Light2Diffuse.at(3) = 1.0F;
 
-    Light2Position[0] = 10.0F;
-    Light2Position[1] = .5F;
-    Light2Position[2] = 0.0F;
-    Light2Position[3] = 1.0F;
+    Light2Position.at(0) = 10.0F;
+    Light2Position.at(1) = .5F;
+    Light2Position.at(2) = 0.0F;
+    Light2Position.at(3) = 1.0F;
 
-    Light2SpotDirection[0] = -1.0;
-    Light2SpotDirection[1] = 0.0;
-    Light2SpotDirection[2] = 0.0;
+    Light2SpotDirection.at(0) = -1.0;
+    Light2SpotDirection.at(1) = 0.0;
+    Light2SpotDirection.at(2) = 0.0;
 
     glLightfv(GL_LIGHT2, GL_POSITION, Light2Position.data());
     glLightfv(GL_LIGHT2, GL_AMBIENT, Light2Ambient.data());

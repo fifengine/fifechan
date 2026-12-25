@@ -8,6 +8,8 @@
 #include <catch2/catch_test_macros.hpp>
 
 // Project headers (subdirs before local)
+#include <fifechan/widgets/label.hpp>
+
 #include <fifechan/widget.hpp>
 
 TEST_CASE("InputEvent constructors initialize properly", "[unit][inputevent]")
@@ -45,8 +47,10 @@ TEST_CASE("InputEvent constructors initialize properly", "[unit][inputevent]")
 
     SECTION("with source widget")
     {
-        fcn::Widget* widget      = reinterpret_cast<fcn::Widget*>(0x1234);
-        fcn::Widget* distributor = reinterpret_cast<fcn::Widget*>(0x5678);
+        fcn::Label widgetObj;
+        fcn::Label distributorObj;
+        fcn::Widget* widget      = &widgetObj;
+        fcn::Widget* distributor = &distributorObj;
 
         fcn::InputEvent const event(widget, distributor, false, false, false, false);
 
@@ -56,7 +60,8 @@ TEST_CASE("InputEvent constructors initialize properly", "[unit][inputevent]")
 
     SECTION("null distributor")
     {
-        fcn::Widget* widget = reinterpret_cast<fcn::Widget*>(0x1234);
+        fcn::Label widgetObj;
+        fcn::Widget* widget = &widgetObj;
 
         fcn::InputEvent const event(widget, nullptr, false, false, false, false);
 
@@ -133,15 +138,18 @@ TEST_CASE("InputEvent getDistributor returns correct widget", "[unit][inputevent
 
     SECTION("valid distributor")
     {
-        fcn::Widget* distributor = reinterpret_cast<fcn::Widget*>(0x9999);
+        fcn::Label distributorObj;
+        fcn::Widget* distributor = &distributorObj;
         fcn::InputEvent const event(nullptr, distributor, false, false, false, false);
         REQUIRE(event.getDistributor() == distributor);
     }
 
     SECTION("different distributor from source")
     {
-        fcn::Widget* source      = reinterpret_cast<fcn::Widget*>(0x1111);
-        fcn::Widget* distributor = reinterpret_cast<fcn::Widget*>(0x2222);
+        fcn::Label sourceObj;
+        fcn::Label distributorObj;
+        fcn::Widget* source      = &sourceObj;
+        fcn::Widget* distributor = &distributorObj;
 
         fcn::InputEvent const event(source, distributor, false, false, false, false);
 
@@ -154,7 +162,8 @@ TEST_CASE("InputEvent edge cases", "[unit][inputevent]")
 {
     SECTION("source and distributor are same")
     {
-        fcn::Widget* widget = reinterpret_cast<fcn::Widget*>(0x1234);
+        fcn::Label widgetObj;
+        fcn::Widget* widget = &widgetObj;
         fcn::InputEvent const event(widget, widget, false, false, false, false);
 
         REQUIRE(event.getSource() == widget);

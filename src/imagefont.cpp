@@ -11,6 +11,7 @@
 #include <map>
 #include <memory>
 #include <numeric>
+#include <span>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -312,8 +313,8 @@ namespace fcn
         int x   = 0;
         int y   = 0;
 
-        for (std::size_t i = 0; i < glyphs.size(); ++i) {
-            auto const glyph = static_cast<unsigned char>(glyphs.at(i));
+        for (char const glyphChar : glyphs) {
+            auto const glyph = static_cast<unsigned char>(glyphChar);
             mGlyph.at(glyph) = scanForGlyph(glyph, x, y, separator);
             // Update x and y with new coordinates.
             x = mGlyph.at(glyph).x + mGlyph.at(glyph).width;
@@ -550,7 +551,10 @@ namespace fcn
             // The image has already been converted to display format, so
             // separator-coloured pixels carry alpha=0 and will be transparent.
             if (SDL_LockSurface(surface)) {
-                auto* pixels    = static_cast<Uint32*>(surface->pixels);
+                std::span<Uint32> const pixels(
+                    static_cast<Uint32*>(surface->pixels),
+                    static_cast<std::size_t>(surface->pitch / static_cast<int>(sizeof(Uint32))) *
+                        static_cast<std::size_t>(surface->h));
                 int const pitch = surface->pitch / static_cast<int>(sizeof(Uint32));
 
                 for (int py = 0; py < r.height && (py + yoffset) < height; ++py) {
@@ -568,7 +572,11 @@ namespace fcn
                             continue; // skip transparent / separator pixel
                         }
                         Uint32 const pixel = SDL_MapRGBA(fmt, nullptr, col.r, col.g, col.b, col.a);
-                        pixels[((py + yoffset) * pitch) + (curX + px)] = pixel;
+                        std::size_t const pixelIndex =
+                            ((static_cast<std::size_t>(py) + static_cast<std::size_t>(yoffset)) *
+                             static_cast<std::size_t>(pitch)) +
+                            (static_cast<std::size_t>(curX) + static_cast<std::size_t>(px));
+                        pixels.subspan(pixelIndex, 1).front() = pixel;
                     }
                 }
 

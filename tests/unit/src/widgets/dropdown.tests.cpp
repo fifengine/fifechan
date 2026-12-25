@@ -280,7 +280,7 @@ TEST_CASE("DropDown selects an item clicked in the opened list", "[unit][dropdow
     Gui gui;
     gui.setTop(&top);
     gui.setInput(std::make_unique<GenericInput>());
-    auto* const input = static_cast<GenericInput*>(gui.getInput());
+    auto* const input = dynamic_cast<GenericInput*>(gui.getInput());
 
     auto press = [&](int x, int y) {
         input->pushMouseButtonPressed(x, y, 1);

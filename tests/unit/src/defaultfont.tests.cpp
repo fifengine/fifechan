@@ -37,7 +37,7 @@ TEST_CASE("DefaultFont getWidth handles very long strings", "[unit][defaultfont]
     DefaultFont font;
 
     // Test with a very long string
-    std::string longString(1000, 'A');
+    std::string const longString(1000, 'A');
     REQUIRE(font.getWidth(longString) == 8000);
 
     // Test with single character

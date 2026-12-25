@@ -23,15 +23,7 @@
 
 namespace fcn
 {
-    FocusHandler::FocusHandler() :
-        mFocusedWidget(nullptr),
-        mDraggedWidget(nullptr),
-        mLastWidgetWithMouse(nullptr),
-        mLastWidgetWithModalFocus(nullptr),
-        mLastWidgetWithModalMouseInputFocus(nullptr),
-        mLastWidgetPressed(nullptr)
-    {
-    }
+    FocusHandler::FocusHandler() = default;
 
     void FocusHandler::requestFocus(Widget* widget)
     {

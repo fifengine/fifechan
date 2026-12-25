@@ -639,9 +639,9 @@ namespace fcn::sdl3
 
         std::vector<SDL_Vertex> vertices(3);
         SDL_FColor const vertexColor = toSDLVertexColor(mColor, getOpacity());
-        vertices[0]                  = makeSolidVertex(static_cast<float>(ax), static_cast<float>(ay), vertexColor);
-        vertices[1]                  = makeSolidVertex(static_cast<float>(bx), static_cast<float>(by), vertexColor);
-        vertices[2]                  = makeSolidVertex(static_cast<float>(cx), static_cast<float>(cy), vertexColor);
+        vertices.at(0)               = makeSolidVertex(static_cast<float>(ax), static_cast<float>(ay), vertexColor);
+        vertices.at(1)               = makeSolidVertex(static_cast<float>(bx), static_cast<float>(by), vertexColor);
+        vertices.at(2)               = makeSolidVertex(static_cast<float>(cx), static_cast<float>(cy), vertexColor);
 
         std::vector<int> indices = {0, 1, 2};
 

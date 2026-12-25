@@ -25,7 +25,7 @@ TEST_CASE("fifechanVersion returns valid version string", "[fifechan]")
 
     // Version should contain the version number
     std::string const versionStr(version);
-    REQUIRE(versionStr.find("0.2.0") != std::string::npos);
+    REQUIRE(versionStr.contains("0.2.0"));
 }
 
 TEST_CASE("fifechanVersion returns consistent value", "[fifechan]")

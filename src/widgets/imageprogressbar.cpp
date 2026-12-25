@@ -17,38 +17,16 @@
 
 namespace fcn
 {
-    ImageProgressBar::ImageProgressBar() :
-        mBarImage(nullptr),
-        mForegroundImage(nullptr),
-        mInternalImage(false),
-        mMaxValue(100),
-        mValue(0),
-        mOrientation(Orientation::Horizontal),
-        mOpaque(true)
-    {
-    }
+    ImageProgressBar::ImageProgressBar() = default;
 
-    ImageProgressBar::ImageProgressBar(Image* image, int maxValue) :
-        mBarImage(image),
-        mForegroundImage(nullptr),
-        mInternalImage(false),
-        mMaxValue(maxValue),
-        mValue(0),
-        mOrientation(Orientation::Horizontal),
-        mOpaque(true)
+    ImageProgressBar::ImageProgressBar(Image* image, int maxValue) : mBarImage(image), mMaxValue(maxValue)
     {
         assert("max value must be positive" && mMaxValue > 0);
         adjustSizeImpl();
     }
 
     ImageProgressBar::ImageProgressBar(std::string const & filename, int maxValue) :
-        mBarImage(Image::load(filename)),
-        mForegroundImage(nullptr),
-        mInternalImage(true),
-        mMaxValue(maxValue),
-        mValue(0),
-        mOrientation(Orientation::Horizontal),
-        mOpaque(true)
+        mBarImage(Image::load(filename)), mInternalImage(true), mMaxValue(maxValue)
     {
         assert("max value must be positive" && mMaxValue > 0);
         adjustSizeImpl();

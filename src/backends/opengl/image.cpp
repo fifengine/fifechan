@@ -36,7 +36,9 @@ namespace fcn::opengl
             for (int x = 0; x < mTextureWidth; ++x) {
                 if (x < mWidth && y < mHeight) {
                     unsigned int c =
-                        pixels[static_cast<size_t>(x) + (static_cast<size_t>(y) * static_cast<size_t>(mWidth))];
+                        pixels
+                            .subspan(static_cast<size_t>(x) + (static_cast<size_t>(y) * static_cast<size_t>(mWidth)), 1)
+                            .front();
 
                     // Magic pink to transparent
                     if (c == magicPink) {
@@ -46,9 +48,7 @@ namespace fcn::opengl
                     mPixels.at(static_cast<size_t>(x) + (static_cast<size_t>(y) * static_cast<size_t>(mTextureWidth))) =
                         c;
                 } else {
-                    mPixels.at(
-                        static_cast<size_t>(
-                            static_cast<size_t>(x) + (static_cast<size_t>(y) * static_cast<size_t>(mTextureWidth)))) =
+                    mPixels.at(static_cast<size_t>(x) + (static_cast<size_t>(y) * static_cast<size_t>(mTextureWidth))) =
                         0x00000000;
                 }
             }
@@ -133,7 +133,8 @@ namespace fcn::opengl
             throwException("Coordinates outside of the image");
         }
 
-        unsigned int const c = mPixels.at(static_cast<size_t>(x + (y * mTextureWidth)));
+        unsigned int const c =
+            mPixels.at(static_cast<size_t>(x) + (static_cast<size_t>(y) * static_cast<size_t>(mTextureWidth)));
 
 #ifdef __BIG_ENDIAN__
         auto const r = static_cast<unsigned char>((c >> 24) & 0xff);
