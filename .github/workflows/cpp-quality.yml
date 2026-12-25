@@ -154,19 +154,19 @@ jobs:
       - name: 🛠️ Identify reinterpret_cast usage (src, tests)
         continue-on-error: true
         run: |
-          rg -n -g '*.{cpp,hpp}' '\breinterpret_cast\b' src tests
+          rg -n -g '*.{cpp,hpp}' '\breinterpret_cast\b' src tests || test $? -eq 1
 
       - name: 🛠️ Identify const_cast usage (src, tests)
         continue-on-error: true
         run: |
-          rg -n -g '*.{cpp,hpp}' '\bconst_cast\b' src tests
+          rg -n -g '*.{cpp,hpp}' '\bconst_cast\b' src tests || test $? -eq 1
 
       - name: 🛠️ Identify static_cast usage (src, tests)
         continue-on-error: true
         run: |
-          rg -n -g '*.{cpp,hpp}' '\bstatic_cast\b' src tests
+          rg -n -g '*.{cpp,hpp}' '\bstatic_cast\b' src tests || test $? -eq 1
 
       - name: 🛠️ Identify dynamic_cast usage (src, tests)
         continue-on-error: true
         run: |
-          rg -n -g '*.{cpp,hpp}' '\bdynamic_cast\b' src tests
+          rg -n -g '*.{cpp,hpp}' '\bdynamic_cast\b' src tests || test $? -eq 1
