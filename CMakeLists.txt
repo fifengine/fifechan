@@ -443,6 +443,15 @@ set(FIFECHAN_SRC
 #------------------------------------------------------------------------------
 find_package(utf8cpp CONFIG REQUIRED)
 
+# utf8cpp exports only <prefix>/include/utf8cpp (=> <utf8.h>).
+# We use <utf8cpp/utf8.h>, lets expose parent include/ .
+#------------------------------------------------------------------------------
+# Yes, looking at you upstream 💩!
+#------------------------------------------------------------------------------
+find_path(UTF8CPP_INCLUDE_DIR NAMES utf8cpp/utf8.h REQUIRED)
+set_property(TARGET utf8cpp::utf8cpp APPEND PROPERTY
+    INTERFACE_INCLUDE_DIRECTORIES "${UTF8CPP_INCLUDE_DIR}")
+
 # SDL3 is required by the core library's font API (SDL_Surface in return types).
 find_package(SDL3 CONFIG REQUIRED)
 
@@ -563,16 +572,12 @@ target_include_directories(${PROJECT_NAME}_lib
         $<INSTALL_INTERFACE:include>
 )
 
-# Add vcpkg's include path to include dirs.
-# E.g. utf8cpp exposes "/include/utf8cpp", resulting in <utf8.h>, but we want <utf8cpp/utf8.h>.
-if(USE_VCPKG)
-  target_include_directories(${PROJECT_NAME}_lib SYSTEM PUBLIC
-      $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/include>
-      $<BUILD_INTERFACE:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/include>
-  )
-endif()
-
-target_link_libraries(${PROJECT_NAME}_lib PUBLIC utf8cpp::utf8cpp SDL3::SDL3)
+target_link_libraries(${PROJECT_NAME}_lib
+ PRIVATE
+  utf8cpp::utf8cpp
+ PUBLIC
+  SDL3::SDL3
+)
 
 target_compile_definitions(${PROJECT_NAME}_lib PUBLIC
   $<$<NOT:$<BOOL:${BUILD_SHARED_LIBS}>>:FIFECHAN_STATIC>
@@ -637,16 +642,7 @@ target_include_directories(${PROJECT_NAME}
         $<INSTALL_INTERFACE:include>
 )
 
-# Add vcpkg's include path to include dirs.
-# This supports libraries without canonical <library/lib.h> include structure.
-# E.g. utf8cpp exposes "/include/utf8cpp", resulting in <utf8.h>, but we want <utf8cpp/utf8.h>.
-if(USE_VCPKG)
-  target_include_directories(${PROJECT_NAME} SYSTEM PUBLIC
-      $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/vcpkg_installed/${VCPKG_TARGET_TRIPLET}/include>
-  )
-endif()
-
-target_link_libraries(${PROJECT_NAME} PUBLIC utf8cpp::utf8cpp SDL3::SDL3)
+target_link_libraries(${PROJECT_NAME} PUBLIC SDL3::SDL3)
 
 target_compile_definitions(${PROJECT_NAME} PUBLIC
   $<$<NOT:$<BOOL:${BUILD_SHARED_LIBS}>>:FIFECHAN_STATIC>
