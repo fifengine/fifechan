@@ -78,7 +78,7 @@ jobs:
       - name: 🔽 Setup Python
         run: |
           sudo apt-get update
-          sudo apt-get -y install python3 python3-pip python3-venv grep
+          sudo apt-get -y install python3 python3-pip python3-venv
 
       - name: 🔽 Setup Python Virtual Env
         run: |
@@ -93,10 +93,6 @@ jobs:
       - name: 🛠️ Run cpplint
         run: |
           cpplint --recursive src include tests examples
-
-      - name: 🛠️ Identify places where 'reinterpret_cast' is used
-        run: |
-          grep -rniw --include=\*.{cpp,hpp} "reinterpret_cast" src include tests examples
 
 # ---------------------------------------------------------------------------------------
 
