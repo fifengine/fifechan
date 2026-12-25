@@ -602,8 +602,8 @@ int main(int argc, char** argv)
         if (std::strcmp(args.subspan(argIndex, 1).front(), "--screenshot") == 0 && i + 2 < argc) {
             std::string_view const pageArg{args.subspan(argIndex + 1, 1).front()};
             int page               = 0;
-            auto const parseResult = std::from_chars(pageArg.begin(), pageArg.end(), page);
-            if (parseResult.ec != std::errc{} || parseResult.ptr != pageArg.end()) {
+            auto const parseResult = std::from_chars(pageArg.data(), pageArg.data() + pageArg.size(), page);
+            if (parseResult.ec != std::errc{} || parseResult.ptr != pageArg.data() + pageArg.size()) {
                 std::cerr << "Invalid --screenshot page: " << pageArg << '\n';
                 return 1;
             }
