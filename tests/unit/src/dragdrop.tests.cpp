@@ -75,6 +75,8 @@ namespace
     class RecordingGraphics : public Graphics
     {
         public:
+            using Graphics::drawImage;
+
             void drawImage(Image const * image, int srcX, int srcY, int dstX, int dstY, int width, int height) override
             {
             }

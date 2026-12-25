@@ -555,16 +555,16 @@ void Application::init_GUI(int width, int height)
     tabbedAreaPtr->setSize(224, 108);
 
     auto addTabText = [&](std::string const & tabTitle, std::string const & contentText) {
-        auto tab      = std::make_unique<fcn::Tab>();
-        auto tabLabel = std::make_unique<fcn::Label>(tabTitle);
+        auto tabWidget = std::make_unique<fcn::Tab>();
+        auto tabLabel  = std::make_unique<fcn::Label>(tabTitle);
         tabLabel->adjustSize();
-        tab->addWidget(std::move(tabLabel));
-        tab->adjustSize();
+        tabWidget->addWidget(std::move(tabLabel));
+        tabWidget->adjustSize();
 
         auto content = std::make_unique<fcn::Label>(contentText);
         content->adjustSize();
 
-        tabbedAreaPtr->addTab(keepTab(std::move(tab)), keep(std::move(content)));
+        tabbedAreaPtr->addTab(keepTab(std::move(tabWidget)), keep(std::move(content)));
     };
 
     addTabText("Tab 1", "Tab 1 content");

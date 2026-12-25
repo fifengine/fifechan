@@ -146,7 +146,7 @@ namespace fcn
                 totalH = std::max(totalH, y);
             }
             // remove last spacing
-            totalH -= getVerticalSpacing();
+            totalH -= static_cast<int>(getVerticalSpacing());
             // always expand height but width only if horizontal expand is enabled
             totalH = std::max(totalH, containerH);
             if (isHorizontalExpand()) {

@@ -15,11 +15,11 @@
 
 namespace fcn
 {
-    ClipRectangle::ClipRectangle(int x, int y, int width, int height, int xOffset, int yOffset) :
-        Rectangle(x, y, width, height), xOffset(xOffset), yOffset(yOffset)
+    ClipRectangle::ClipRectangle(int x_, int y_, int width_, int height_, int xOffset_, int yOffset_) :
+        Rectangle(x_, y_, width_, height_), xOffset(xOffset_), yOffset(yOffset_)
     {
-        assert("Width must be non-negative" && width >= 0);
-        assert("Height must be non-negative" && height >= 0);
+        assert("Width must be non-negative" && width_ >= 0);
+        assert("Height must be non-negative" && height_ >= 0);
     }
 
     ClipRectangle& ClipRectangle::operator=(Rectangle const & other)

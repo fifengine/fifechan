@@ -160,14 +160,14 @@ namespace fcn
         // width calculation
         mWidth = static_cast<unsigned int>(mPaddingLeft);
         mWidth += std::accumulate(mColumnWidths.begin(), mColumnWidths.end(), 0U);
-        mWidth += mColumnWidths.size() * mHorizontalSpacing;
+        mWidth += static_cast<unsigned int>(mColumnWidths.size()) * mHorizontalSpacing;
         mWidth -= mHorizontalSpacing;
         mWidth += static_cast<unsigned int>(mPaddingRight);
 
         // height calculation
         mHeight = static_cast<unsigned int>(mPaddingTop);
         mHeight += std::accumulate(mRowHeights.begin(), mRowHeights.end(), 0U);
-        mHeight += mRowHeights.size() * mVerticalSpacing;
+        mHeight += static_cast<unsigned int>(mRowHeights.size()) * mVerticalSpacing;
         mHeight -= mVerticalSpacing;
         mHeight += static_cast<unsigned int>(mPaddingBottom);
 

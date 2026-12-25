@@ -13,7 +13,10 @@
 namespace fcn
 {
     // Constructs a color from the bytes in an integer (int).
-    Color::Color(int color) : r((color >> 16) & 0xFF), g((color >> 8) & 0xFF), b((color >> 0) & 0xFF)
+    Color::Color(int color) :
+        r(static_cast<uint8_t>((color >> 16) & 0xFF)),
+        g(static_cast<uint8_t>((color >> 8) & 0xFF)),
+        b(static_cast<uint8_t>((color >> 0) & 0xFF))
     {
     }
 

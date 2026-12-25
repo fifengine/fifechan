@@ -633,29 +633,29 @@ try {
 
     // Ghost and highlight are drawn by the handler inside the GUI draw pass.
     fcn::DragRenderConfig renderConfig;
-    renderConfig.ghost = [](fcn::Graphics& graphics, fcn::DragPayload const & payload, fcn::DragPoint const & pos) {
+    renderConfig.ghost = [](fcn::Graphics& g, fcn::DragPayload const & payload, fcn::DragPoint const & pos) {
         auto data = payload.getShared<DragData>();
         if (!data) {
             return;
         }
         fcn::Color const color = getItemColor(data->itemId);
-        graphics.setColor(fcn::Color(color.r, color.g, color.b, static_cast<Uint8>(180)));
+        g.setColor(fcn::Color(color.r, color.g, color.b, static_cast<Uint8>(180)));
         int const size = InventorySystem::getSlotSize();
-        graphics.fillRectangle(fcn::Rectangle(pos.x - data->offsetX, pos.y - data->offsetY, size, size));
+        g.fillRectangle(fcn::Rectangle(pos.x - data->offsetX, pos.y - data->offsetY, size, size));
     };
     // Signature is fixed by HighlightRenderer; a const pointer would not match.
     // cppcheck-suppress constParameterPointer
-    renderConfig.highlight = [&inventory](fcn::Graphics& graphics, fcn::Widget* target, bool /*isValid*/) {
+    renderConfig.highlight = [&inventory](fcn::Graphics& g, fcn::Widget* target, bool /*isValid*/) {
         SlotWidget const * const slotWidget = dynamic_cast<SlotWidget const *>(target);
         if (slotWidget == nullptr) {
             return;
         }
         bool const valid = inventory.isValidDrop(static_cast<size_t>(slotWidget->getSlotIndex()));
-        graphics.setColor(valid ? fcn::Color(0, 255, 0, 255) : fcn::Color(255, 0, 0, 255));
+        g.setColor(valid ? fcn::Color(0, 255, 0, 255) : fcn::Color(255, 0, 0, 255));
         int x = 0;
         int y = 0;
         target->getAbsolutePosition(x, y);
-        graphics.drawRectangle(fcn::Rectangle(x, y, target->getWidth(), target->getHeight()));
+        g.drawRectangle(fcn::Rectangle(x, y, target->getWidth(), target->getHeight()));
     };
     dragHandler.setRenderConfig(std::move(renderConfig));
 

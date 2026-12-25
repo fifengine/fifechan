@@ -36,6 +36,8 @@ namespace
     class MockGraphics : public Graphics
     {
         public:
+            using Graphics::drawImage;
+
             // drawText override (virtual in base class)
             void drawText(std::string const & text, int x, int y, Alignment alignment) override
             {

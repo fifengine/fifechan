@@ -36,6 +36,8 @@ namespace
     class MockGraphics : public Graphics
     {
         public:
+            using Graphics::drawImage;
+
             MockGraphics() : m_color(255, 255, 255, 255)
             {
             }

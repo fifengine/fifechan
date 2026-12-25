@@ -20,6 +20,8 @@ namespace
     class MockGraphics : public fcn::Graphics
     {
         public:
+            using fcn::Graphics::drawImage;
+
             void setColor(fcn::Color const & /*color*/) override
             {
             }

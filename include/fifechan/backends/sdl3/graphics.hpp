@@ -38,6 +38,8 @@ namespace fcn::sdl3
     class FIFEGUI_EXT_API Graphics : public fcn::Graphics
     {
         public:
+            using fcn::Graphics::drawImage;
+
             Graphics();
 
             ~Graphics() override;
